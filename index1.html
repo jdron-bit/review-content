@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CorsicaJobs — Review carousel</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f3; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 2rem 1rem; }
+  h1 { font-size: 18px; font-weight: 500; color: #1a1a1a; margin-bottom: 0.25rem; }
+  .subtitle { font-size: 13px; color: #888; margin-bottom: 2rem; }
+  .slides { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 1100px; }
+  .slide-card { background: white; border-radius: 12px; border: 0.5px solid #e0e0d8; width: 320px; overflow: hidden; }
+  .slide-label { font-size: 11px; font-weight: 500; color: #888; padding: 12px 16px 0; letter-spacing: 0.04em; text-transform: uppercase; }
+  .slide-frame { width: 100%; aspect-ratio: 9/16; border: none; display: block; background: #fafaf8; }
+  .slide-footer { padding: 10px 16px 14px; display: flex; gap: 8px; align-items: center; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 6px; background: #f0f0ec; color: #555; }
+  .btn-open { margin-left: auto; font-size: 12px; padding: 5px 12px; border-radius: 6px; border: 0.5px solid #d0d0c8; background: white; color: #333; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+  .btn-open:hover { background: #f5f5f3; }
+  .empty { color: #aaa; font-size: 13px; text-align: center; padding: 2rem; }
+  .status-bar { width: 100%; max-width: 1100px; background: #eaf3de; border: 0.5px solid #c0dd97; border-radius: 8px; padding: 10px 16px; font-size: 13px; color: #3B6D11; margin-bottom: 1.5rem; display: none; }
+  .status-bar.visible { display: block; }
+</style>
+</head>
+<body>
+
+<h1>Review du carousel</h1>
+<p class="subtitle" id="ts">—</p>
+
+<div class="status-bar" id="statusBar"></div>
+
+<div class="slides" id="slides">
+  <p class="empty">Aucune slide reçue. En attente des liens depuis Make...</p>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const slide1 = params.get('slide1');
+const slide2 = params.get('slide2');
+const slide3 = params.get('slide3');
+const ts = params.get('ts');
+
+const labels = ['Slide 1', 'Slide 2', 'Slide 3'];
+const links = [slide1, slide2, slide3];
+const container = document.getElementById('slides');
+const statusBar = document.getElementById('statusBar');
+
+document.getElementById('ts').textContent = ts ? 'Généré le ' + decodeURIComponent(ts) : 'Lien reçu depuis Make';
+
+const valid = links.filter(Boolean);
+if (valid.length > 0) {
+  container.innerHTML = '';
+  links.forEach((url, i) => {
+    if (!url) return;
+    const decoded = decodeURIComponent(url);
+    const card = document.createElement('div');
+    card.className = 'slide-card';
+    card.innerHTML = `
+      <div class="slide-label">${labels[i]}</div>
+      <iframe class="slide-frame" src="${decoded}" allowfullscreen loading="lazy"></iframe>
+      <div class="slide-footer">
+        <span class="badge">Slide ${i + 1}/${valid.length}</span>
+        <a class="btn-open" href="${decoded}" target="_blank">Ouvrir ↗</a>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+  statusBar.textContent = `${valid.length} slide(s) chargée(s) avec succès.`;
+  statusBar.classList.add('visible');
+}
+</script>
+</body>
+</html>
